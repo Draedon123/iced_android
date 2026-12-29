@@ -5,7 +5,7 @@ edition = "2024"
 # The bundled Twemoji font (fonts/) is Apache-2.0 (font) and CC-BY-4.0 (art); everything else is MIT.
 license = "MIT AND Apache-2.0 AND CC-BY-4.0"
 description = "Runs iced apps on Android: soft keyboard, text menu, clipboard, system-bar insets, back gesture, system theme and fonts"
-repository = "https://github.com/Santuzius/iced_android"
+repository = "https://github.com/Draedon123/iced_android"
 # The Java half is not compiled by Cargo; the app's Gradle build includes it (see README).
 include = ["src", "java", "fonts", "README.md", "LICENSE"]
 
@@ -15,17 +15,19 @@ emoji = []
 
 [dependencies]
 # The Android support lives in this fork of iced; apps must use the same fork (see README).
-iced_core = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2" }
-iced_futures = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2" }
-iced_runtime = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2" }
+iced_core = { git = "https://github.com/Draedon123/iced", branch = "android-patches" }
+iced_futures = { git = "https://github.com/Draedon123/iced", branch = "android-patches" }
+iced_runtime = { git = "https://github.com/Draedon123/iced", branch = "android-patches" }
 
 [target.'cfg(target_os = "android")'.dependencies]
-iced_widget = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2", default-features = false }
-iced_winit = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2", default-features = false }
+iced_widget = { git = "https://github.com/Draedon123/iced", branch = "android-patches", default-features = false }
+iced_winit = { git = "https://github.com/Draedon123/iced", branch = "android-patches", default-features = false }
 jni = "0.21"
 # Maps the system fonts instead of copying them to the heap.
 memmap2 = "0.9"
 log = "0.4"
 tokio = { version = "1", features = ["sync"] }
 # IcedActivity extends NativeActivity, so winit must use android-activity's NativeActivity backend.
-winit = { version = "0.30", default-features = false, features = ["android-native-activity"] }
+winit = { version = "0.30", default-features = false, features = [
+  "android-native-activity",
+] }
