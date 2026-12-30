@@ -8,6 +8,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
@@ -21,8 +22,10 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.view.WindowManager;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
@@ -80,7 +83,10 @@ public class IcedActivity extends NativeActivity {
     System.loadLibrary(libraryName());
     super.onCreate(savedInstanceState);
 
-    getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
+    Window window = getWindow();
+
+    window.setFormat(PixelFormat.TRANSLUCENT);
+    window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER);
 
     imeView = new ImeView(this);
     addContentView(imeView, new ViewGroup.LayoutParams(1, 1));
