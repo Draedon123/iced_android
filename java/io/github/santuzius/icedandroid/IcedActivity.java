@@ -4,12 +4,17 @@ import android.app.NativeActivity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
@@ -32,7 +37,10 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.window.OnBackInvokedDispatcher;
+import java.lang.String;
 import java.text.BreakIterator;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * NativeActivity runs android_main in the app's Rust library. This subclass adds what the Rust side cannot do through the NDK:
@@ -101,6 +109,30 @@ public class IcedActivity extends NativeActivity {
         IcedActivity::nativeBack
       );
     }
+  }
+
+  public List<InstalledApp> getAllInstalledApps() {
+    PackageManager packageManager = getPackageManager();
+    Intent intent = new Intent(Intent.ACTION_MAIN);
+
+    intent.addCategory(Intent.CATEGORY_LAUNCHER);
+    List<ResolveInfo> apps_info = packageManager.queryIntentActivities(
+      intent,
+      0
+    );
+
+    List<InstalledApp> apps = new ArrayList<InstalledApp>(apps_info.size());
+
+    for (ResolveInfo resolveInfo : apps_info) {
+      String label = resolveInfo.loadLabel(packageManager).toString();
+      String packageName = resolveInfo.activityInfo.packageName;
+      Drawable icon = resolveInfo.activityInfo.loadIcon(packageManager);
+
+      InstalledApp app = new InstalledApp(label, packageName, icon);
+      apps.add(app);
+    }
+
+    return apps;
   }
 
   /** The library named in the manifest for NativeActivity, "main" by default as there. */
@@ -793,6 +825,48 @@ public class IcedActivity extends NativeActivity {
           getComposingSpanStart(editable),
           getComposingSpanEnd(editable)
         );
+    }
+  }
+
+  final class InstalledApp {
+
+    public final String label;
+    public final String packageName;
+    public final int[] iconBytesARGB;
+    public final int iconWidth;
+    public final int iconHeight;
+
+    InstalledApp(String label, String packageName, Drawable icon) {
+      int iconWidth = icon.getIntrinsicWidth();
+      int iconHeight = icon.getIntrinsicHeight();
+
+      Bitmap bitmap = Bitmap.createBitmap(
+        iconWidth,
+        iconHeight,
+        android.graphics.Bitmap.Config.ARGB_8888
+      );
+      Canvas canvas = new Canvas(bitmap);
+
+      icon.setBounds(0, 0, iconWidth, iconHeight);
+      icon.draw(canvas);
+
+      int[] iconBytesARGB = new int[iconWidth * iconHeight];
+
+      bitmap.getPixels(
+        iconBytesARGB,
+        0,
+        iconWidth,
+        0,
+        0,
+        iconWidth,
+        iconHeight
+      );
+
+      this.label = label;
+      this.packageName = packageName;
+      this.iconBytesARGB = iconBytesARGB;
+      this.iconWidth = iconWidth;
+      this.iconHeight = iconHeight;
     }
   }
 }
